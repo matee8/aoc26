@@ -5,16 +5,16 @@ import Data.List (group, sort, sortOn)
 import Data.Ord (Down (..))
 import Text.Read (readMaybe)
 
-part1 :: String -> Integer
+part1 :: String -> Maybe Integer
 part1 = solveBy Down
 
-part2 :: String -> Integer
+part2 :: String -> Maybe Integer
 part2 = solveBy id
 
-solveBy :: (Ord key) => (Int -> key) -> String -> Integer
+solveBy :: (Ord key) => (Int -> key) -> String -> Maybe Integer
 solveBy key input = case topThreeByFrequency key $ parse input of
-  Just [a, b, c] -> product (map fromIntegral [a, b, c])
-  _ -> 0
+  Just [a, b, c] -> Just $ product (map fromIntegral [a, b, c])
+  _ -> Nothing
 
 parse :: String -> Maybe [Int16]
 parse inputs = traverse parseLine $ lines inputs
