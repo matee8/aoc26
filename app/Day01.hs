@@ -1,7 +1,8 @@
 module Day01 (part1, part2) where
 
+import Data.Array.Unboxed (UArray, accumArray, assocs)
 import Data.Int (Int16)
-import Data.List (group, sort, sortOn)
+import Data.List (sortOn)
 import Data.Ord (Down (..))
 import Text.Read (readMaybe)
 
@@ -26,9 +27,11 @@ parseLine line = case (readMaybe line :: Maybe Integer) of
   _ -> Nothing
 
 topThreeByFrequency :: (Ord key) => (Int -> key) -> Maybe [Int16] -> Maybe [Int16]
-topThreeByFrequency key (Just numbers) = fmap (take 3 . map fst . sortOn (key . snd)) $ traverse summarize $ group $ sort numbers
+topThreeByFrequency key (Just numbers) = Just $ take 3 $ map fst $ sortOn (key . snd) $ frequencies numbers
 topThreeByFrequency _ Nothing = Nothing
 
-summarize :: [Int16] -> Maybe (Int16, Int)
-summarize values@(number : _) = Just (number, length values)
-summarize [] = Nothing
+frequencies :: [Int16] -> [(Int16, Int)]
+frequencies ids = filter ((> 0) . snd) (assocs counts)
+  where
+    counts :: UArray Int16 Int
+    counts = accumArray (+) 0 (10, 999) [(i, 1) | i <- ids]
