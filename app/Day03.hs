@@ -60,11 +60,11 @@ part2 :: ByteString -> Maybe Integer
 part2 input = countAllSquares <$> parseGrid input
 
 countAllSquares :: UArray (Int, Int) Bool -> Integer
-countAllSquares treeMap = countPairs (treePositions treeMap) `div` 4
+countAllSquares treeMap = countPairs (treePositions treeMap)
   where
     countPairs :: [(Int, Int)] -> Integer
     countPairs [] = 0
-    countPairs (firstTree : rest) = sum [1 | secondTree <- rest, completesSquare treeMap firstTree secondTree] + countPairs rest + sum [1 | secondTree <- rest, completesSquare treeMap secondTree firstTree]
+    countPairs (firstTree : rest) = sum [1 | secondTree <- rest, snd secondTree > snd firstTree, completesSquare treeMap firstTree secondTree] + countPairs rest
 
 treePositions :: UArray (Int, Int) Bool -> [(Int, Int)]
 treePositions treeMap = [position | (position, isTree) <- assocs treeMap, isTree]
