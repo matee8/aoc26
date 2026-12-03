@@ -23,4 +23,5 @@ executable aoc26
     default-language: Haskell2010
     other-modules:
         Day01,
-        Day02
+        Day02,
+        Day03

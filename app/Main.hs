@@ -3,6 +3,7 @@ module Main (main) where
 import qualified Data.ByteString
 import qualified Day01
 import qualified Day02
+import qualified Day03
 import System.Environment (getArgs)
 import System.Exit (die)
 
@@ -10,6 +11,7 @@ main :: IO ()
 main = do
   args <- getArgs
   case args of
+    ["3", "1"] -> run "Day 3 Part 1" Data.ByteString.getContents Day03.part1
     ["2", "2"] -> run "Day 2 Part 2" Data.ByteString.getContents Day02.part2
     ["2", "1"] -> run "Day 2 Part 1" Data.ByteString.getContents Day02.part1
     ["1", "2"] -> run "Day 1 Part 2" getContents Day01.part2
