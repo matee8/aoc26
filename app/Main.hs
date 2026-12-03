@@ -1,9 +1,11 @@
 module Main (main) where
 
+import Control.Exception (evaluate)
 import qualified Data.ByteString
 import qualified Day01
 import qualified Day02
 import qualified Day03
+import GHC.Clock (getMonotonicTimeNSec)
 import System.Environment (getArgs)
 import System.Exit (die)
 
@@ -11,6 +13,7 @@ main :: IO ()
 main = do
   args <- getArgs
   case args of
+    ["3", "--benchmark"] -> benchmarkDay03
     ["3", "2"] -> run "Day 3 Part 2" Data.ByteString.getContents Day03.part2
     ["3", "1"] -> run "Day 3 Part 1" Data.ByteString.getContents Day03.part1
     ["2", "2"] -> run "Day 2 Part 2" Data.ByteString.getContents Day02.part2
@@ -25,3 +28,18 @@ main = do
       case solver input of
         Just number -> putStrLn $ label ++ " output: " ++ show number
         Nothing -> die "Invalid input."
+
+benchmarkDay03 :: IO ()
+benchmarkDay03 = do
+  input <- Data.ByteString.getContents
+  start <- getMonotonicTimeNSec
+  p1 <- maybe (die "Invalid input.") evaluate (Day03.part1 input)
+  middle <- getMonotonicTimeNSec
+  p2 <- maybe (die "Invalid input.") evaluate (Day03.part2 input)
+  end <- getMonotonicTimeNSec
+
+  putStrLn $ "p1: " ++ show p1
+  putStrLn $ "p2: " ++ show p2
+  putStrLn $ "p1_ns: " ++ show (middle - start)
+  putStrLn $ "p2_ns: " ++ show (end - middle)
+  putStrLn $ "solve_ns: " ++ show (end - start)
