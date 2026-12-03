@@ -4,16 +4,12 @@ import Data.Array.Unboxed (UArray, array, (!))
 import Data.ByteString (ByteString)
 import qualified Data.ByteString.Char8 as Char8
 import Data.Int (Int8)
-import Data.List (elemIndex, group, sort)
 
 part1 :: ByteString -> Maybe Integer
-part1 input = case Char8.unsnoc input of
-  Just (prefix, '\n') -> if Char8.null prefix then Nothing else totalDistance prefix
-  Just _ -> totalDistance input
-  Nothing -> Nothing
+part1 input = withProgramInput input totalDistance
 
 totalDistance :: ByteString -> Maybe Integer
-totalDistance input = fmap toInteger (fst <$> Char8.foldl' step (Just (0, 0)) input)
+totalDistance input = fmap toInteger $ fst <$> Char8.foldl' step (Just (0, 0)) input
   where
     step :: Maybe (Int, Int8) -> Char -> Maybe (Int, Int8)
     step Nothing _ = Nothing
@@ -22,7 +18,7 @@ totalDistance input = fmap toInteger (fst <$> Char8.foldl' step (Just (0, 0)) in
         Nothing -> Nothing
         Just target ->
           let updatedTotal = total + fromIntegral (distanceTable ! (currentColor, target))
-           in seq updatedTotal (Just (updatedTotal, target))
+           in seq updatedTotal $ Just (updatedTotal, target)
 
 distanceTable :: UArray (Int8, Int8) Int8
 distanceTable = array ((0, 0), (5, 5)) [((x, y), fromIntegral (forwardDistance y x)) | x <- [0 .. 5], y <- [0 .. 5]]
@@ -44,31 +40,25 @@ decodeColor color = case color of
   'v' -> Just 5
   _ -> Nothing
 
-part2 :: String -> Maybe Integer
-part2 inputs = case largestDistance (parse inputs) of
-  Just distance
-    | distance > 0 -> Just distance
-  _ -> Nothing
+part2 :: ByteString -> Maybe Integer
+part2 input = withProgramInput input largestDistance
 
-parse :: String -> Maybe [Int8]
-parse inputs = case lines inputs of
-  [line] -> traverse (fmap fromIntegral . flip elemIndex "roygbv") line
-  _ -> Nothing
-
-largestDistance :: Maybe [Int8] -> Maybe Integer
-largestDistance instructions = case instructions >>= (traverse summarize . group . sort) of
-  Just [] -> Nothing
-  Just ((0, count) : rest) -> finishDistance (6 * fromIntegral count, 0) rest
-  Just rest -> finishDistance (0, 0) rest
-  _ -> Nothing
+largestDistance :: ByteString -> Maybe Integer
+largestDistance input =
+  let distanceFromIndex k = 6 * (toInteger (Char8.length input) - 1) + toInteger k
+   in (distanceFromIndex <$> Char8.foldl' step (Just 6) input)
   where
-    step :: (Integer, Int8) -> (Int8, Int) -> (Integer, Int8)
-    step (total, current) (nextColor, count) =
-      let repeats = (count - 1) * 6
-       in (total + forwardDistance nextColor current + fromIntegral repeats, nextColor)
-    finishDistance :: (Integer, Int8) -> [(Int8, Int)] -> Maybe Integer
-    finishDistance starter groups = Just $ fst $ foldl step starter $ reverse groups
+    step :: Maybe Int8 -> Char -> Maybe Int8
+    step Nothing _ = Nothing
+    step (Just lowest) color = case decodeColor color of
+      Nothing -> Nothing
+      Just 0 -> Just lowest
+      Just index ->
+        let nextLowest = min index lowest
+         in seq nextLowest $ Just nextLowest
 
-summarize :: [Int8] -> Maybe (Int8, Int)
-summarize values@(number : _) = Just (number, length values)
-summarize [] = Nothing
+withProgramInput :: ByteString -> (ByteString -> Maybe Integer) -> Maybe Integer
+withProgramInput input solver = case Char8.unsnoc input of
+  Just (prefix, '\n') -> if Char8.null prefix then Nothing else solver prefix
+  Just _ -> solver input
+  Nothing -> Nothing
