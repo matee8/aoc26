@@ -1,4 +1,4 @@
-module Day04 (part1) where
+module Day04 (part1, part2) where
 
 import Data.ByteString (ByteString)
 import qualified Data.ByteString.Char8 as Char8
@@ -23,3 +23,8 @@ fitsPeriod barcode instructionLength = all checkSlot [0 .. instructionLength - 1
             (firstChar : rest) -> all (checkCharacter firstChar) rest
     checkCharacter :: Char -> Char -> Bool
     checkCharacter firstColor secondColor = firstColor == secondColor
+
+part2 :: ByteString -> Maybe Integer
+part2 input =
+  let barcode = Char8.filter (/= '\n') input
+   in (toInteger <$> minimumPeriod barcode)
