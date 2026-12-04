@@ -6,6 +6,7 @@ import qualified Day01
 import qualified Day02
 import qualified Day03
 import qualified Day04
+import Data.ByteString (ByteString)
 import GHC.Clock (getMonotonicTimeNSec)
 import System.Environment (getArgs)
 import System.Exit (die)
@@ -14,9 +15,10 @@ main :: IO ()
 main = do
   args <- getArgs
   case args of
+    ["4", "--benchmark"] -> benchmark Day04.part1 Day04.part2
     ["4", "2"] -> run "Day 4 Part 2" Data.ByteString.getContents Day04.part2
     ["4", "1"] -> run "Day 4 Part 1" Data.ByteString.getContents Day04.part1
-    ["3", "--benchmark"] -> benchmarkDay03
+    ["3", "--benchmark"] -> benchmark Day03.part1 Day03.part2
     ["3", "2"] -> run "Day 3 Part 2" Data.ByteString.getContents Day03.part2
     ["3", "1"] -> run "Day 3 Part 1" Data.ByteString.getContents Day03.part1
     ["2", "2"] -> run "Day 2 Part 2" Data.ByteString.getContents Day02.part2
@@ -32,13 +34,13 @@ main = do
         Just number -> putStrLn $ label ++ " output: " ++ show number
         Nothing -> die "Invalid input."
 
-benchmarkDay03 :: IO ()
-benchmarkDay03 = do
+benchmark :: (ByteString -> Maybe Integer) -> (ByteString -> Maybe Integer) -> IO ()
+benchmark part1 part2 = do
   input <- Data.ByteString.getContents
   start <- getMonotonicTimeNSec
-  p1 <- maybe (die "Invalid input.") evaluate (Day03.part1 input)
+  p1 <- maybe (die "Invalid input.") evaluate (part1 input)
   middle <- getMonotonicTimeNSec
-  p2 <- maybe (die "Invalid input.") evaluate (Day03.part2 input)
+  p2 <- maybe (die "Invalid input.") evaluate (part2 input)
   end <- getMonotonicTimeNSec
 
   putStrLn $ "p1: " ++ show p1
