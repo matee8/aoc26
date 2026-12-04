@@ -16,13 +16,15 @@ fitsPeriod :: ByteString -> Int -> Bool
 fitsPeriod barcode instructionLength = all checkSlot [0 .. instructionLength - 1]
   where
     checkSlot :: Int -> Bool
-    checkSlot slotNumber =
-      let positions = [slotNumber, slotNumber + instructionLength .. Char8.length barcode - 1]
-       in case filter (/= '?') (map (Char8.index barcode) positions) of
-            [] -> True
-            (firstChar : rest) -> all (checkCharacter firstChar) rest
-    checkCharacter :: Char -> Char -> Bool
-    checkCharacter firstColor secondColor = firstColor == secondColor
+    checkSlot slotNumber = scanSlot slotNumber '?'
+    scanSlot :: Int -> Char -> Bool
+    scanSlot position _
+      | position >= Char8.length barcode = True
+    scanSlot position reference = case Char8.index barcode position of
+      '?' -> scanSlot (position + instructionLength) reference
+      color
+        | reference == '?' -> scanSlot (position + instructionLength) color
+      color -> color == reference && scanSlot (position + instructionLength) color
 
 part2 :: ByteString -> Maybe Integer
 part2 input =
