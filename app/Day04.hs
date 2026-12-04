@@ -7,7 +7,13 @@ import Data.List (find)
 part1 :: ByteString -> Maybe Integer
 part1 input =
   let barcodes = Char8.words input
-   in (toInteger . sum <$> traverse minimumPeriod barcodes)
+   in (toInteger <$> foldl' addPeriod (Just 0) barcodes)
+  where
+    addPeriod :: Maybe Int -> ByteString -> Maybe Int
+    addPeriod Nothing _ = Nothing
+    addPeriod (Just total) barcode = case minimumPeriod barcode of
+      Nothing -> Nothing
+      Just period -> let newSum = total + period in seq newSum $ Just newSum
 
 minimumPeriod :: ByteString -> Maybe Int
 minimumPeriod barcode = find (fitsPeriod barcode) [1 .. Char8.length barcode]
