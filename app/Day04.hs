@@ -30,9 +30,10 @@ minimumPeriod barcode = minimumRangePeriod barcode 0 $ Char8.length barcode
 
 minimumRangePeriod :: ByteString -> Int -> Int -> Int
 minimumRangePeriod bytes start rangeLength =
-  fromMaybe
-    rangeLength
-    (find (fitsPeriod bytes start rangeLength) [1 .. rangeLength - 1])
+  seq start $
+    fromMaybe
+      rangeLength
+      (find (fitsPeriod bytes start rangeLength) [1 .. rangeLength - 1])
 
 fitsPeriod :: ByteString -> Int -> Int -> Int -> Bool
 fitsPeriod bytes start rangeLength instructionLength = all checkSlot [0 .. instructionLength - 1]
