@@ -4,9 +4,12 @@ set -euo pipefail
 cabal build -O2 exe:aoc26
 binary=$(cabal list-bin -O2 exe:aoc26)
 
-"$binary" 4 --benchmark < data/04.txt
-for _ in {1..4}; do "$binary" 4 --benchmark < data/04.txt >/dev/null; done
-for _ in {1..20}; do "$binary" 4 --benchmark < data/04.txt; done | awk '
+day=$1
+printf -v input 'data/%02d.txt' "$day"
+
+"$binary" "$day" --benchmark < "$input"
+for _ in {1..4}; do "$binary" "$day" --benchmark < "$input" >/dev/null; done
+for _ in {1..20}; do "$binary" "$day" --benchmark < "$input"; done | awk '
     $1 == "p1_ns:" { p1 += $2 }
     $1 == "p2_ns:" { p2 += $2 }
     END {
