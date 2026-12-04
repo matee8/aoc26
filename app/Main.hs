@@ -1,12 +1,12 @@
 module Main (main) where
 
 import Control.Exception (evaluate)
+import Data.ByteString (ByteString)
 import qualified Data.ByteString
 import qualified Day01
 import qualified Day02
 import qualified Day03
 import qualified Day04
-import Data.ByteString (ByteString)
 import GHC.Clock (getMonotonicTimeNSec)
 import System.Environment (getArgs)
 import System.Exit (die)
@@ -26,13 +26,13 @@ main = do
     ["1", "2"] -> run "Day 1 Part 2" getContents Day01.part2
     ["1", "1"] -> run "Day 1 Part 1" getContents Day01.part1
     _ -> die "Usage: aoc26 <day> <part>"
-  where
-    run :: String -> IO a -> (a -> Maybe Integer) -> IO ()
-    run label reader solver = do
-      input <- reader
-      case solver input of
-        Just number -> putStrLn $ label ++ " output: " ++ show number
-        Nothing -> die "Invalid input."
+
+run :: String -> IO a -> (a -> Maybe Integer) -> IO ()
+run label reader solver = do
+  input <- reader
+  case solver input of
+    Just number -> putStrLn $ label ++ " output: " ++ show number
+    Nothing -> die "Invalid input."
 
 benchmark :: (ByteString -> Maybe Integer) -> (ByteString -> Maybe Integer) -> IO ()
 benchmark part1 part2 = do
