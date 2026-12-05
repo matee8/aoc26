@@ -36,7 +36,7 @@ minimumRangePeriod bytes start rangeLength =
       (find (fitsPeriod bytes start rangeLength) [1 .. rangeLength - 1])
 
 fitsPeriod :: ByteString -> Int -> Int -> Int -> Bool
-fitsPeriod bytes start rangeLength instructionLength = all checkSlot [0 .. instructionLength - 1]
+fitsPeriod bytes start rangeLength instructionLength = all checkSlot [0 .. min instructionLength (rangeLength - instructionLength) - 1]
   where
     checkSlot :: Int -> Bool
     checkSlot slotNumber = scanSlot slotNumber '?'
