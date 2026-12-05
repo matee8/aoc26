@@ -1,3 +1,5 @@
+{-# LANGUAGE BangPatterns #-}
+
 module Day04 (part1, part2) where
 
 import Data.ByteString (ByteString)
@@ -16,8 +18,8 @@ part1 input = Just $ toInteger $ addPeriod 0 0
       | isSpace $ Char8.index input position = addPeriod total $ position + 1
     addPeriod total position =
       let end = barcodeEnd position
-          updatedTotal = total + minimumRangePeriod input position (end - position)
-       in seq updatedTotal $ addPeriod updatedTotal end
+          !updatedTotal = total + minimumRangePeriod input position (end - position)
+       in addPeriod updatedTotal end
     barcodeEnd :: Int -> Int
     barcodeEnd position
       | position >= Char8.length input = position
@@ -29,11 +31,10 @@ minimumPeriod :: ByteString -> Int
 minimumPeriod barcode = minimumRangePeriod barcode 0 $ Char8.length barcode
 
 minimumRangePeriod :: ByteString -> Int -> Int -> Int
-minimumRangePeriod bytes start rangeLength =
-  seq start $
-    fromMaybe
-      rangeLength
-      (find (fitsPeriod bytes start rangeLength) [1 .. rangeLength - 1])
+minimumRangePeriod bytes !start rangeLength =
+  fromMaybe
+    rangeLength
+    (find (fitsPeriod bytes start rangeLength) [1 .. rangeLength - 1])
 
 fitsPeriod :: ByteString -> Int -> Int -> Int -> Bool
 fitsPeriod bytes start rangeLength instructionLength = all checkSlot [0 .. min instructionLength (rangeLength - instructionLength) - 1]
