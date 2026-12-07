@@ -34,7 +34,10 @@ applyButton Octal display = read $ showOct display ""
 applyButton Backspace display = div display 10
 
 pressOnce :: [Button] -> IntSet -> IntSet
-pressOnce buttons displays = IntSet.fromList [applyButton button display | display <- IntSet.toList displays, button <- buttons]
+pressOnce buttons displays =
+  IntSet.fromList
+    [ applyButton button display | display <- IntSet.toList displays, button <- buttons
+    ]
 
 reachableDisplays :: [Button] -> IntSet
 reachableDisplays buttons =
@@ -44,7 +47,10 @@ reachableDisplays buttons =
    in IntSet.unions [firstRound, secondRound, thirdRound]
 
 parseButton :: ByteString -> Maybe Button
-parseButton token = Char8.stripPrefix (Char8.pack "[") token >>= Char8.stripSuffix (Char8.pack "]") >>= parseContents
+parseButton token =
+  Char8.stripPrefix (Char8.pack "[") token
+    >>= Char8.stripSuffix (Char8.pack "]")
+    >>= parseContents
   where
     parseContents :: ByteString -> Maybe Button
     parseContents contents
@@ -52,9 +58,11 @@ parseButton token = Char8.stripPrefix (Char8.pack "[") token >>= Char8.stripSuff
     parseContents contents
       | contents == Char8.pack "bksp" = Just Backspace
     parseContents contents
-      | Just payload <- Char8.stripPrefix (Char8.pack "*") contents = Multiply <$> parseNumber payload
+      | Just payload <- Char8.stripPrefix (Char8.pack "*") contents =
+          Multiply <$> parseNumber payload
     parseContents contents
-      | Just payload <- Char8.stripPrefix (Char8.pack "/") contents = Divide <$> parseNumber payload
+      | Just payload <- Char8.stripPrefix (Char8.pack "/") contents =
+          Divide <$> parseNumber payload
     parseContents contents
       | Just (lhs, leftovers) <- Char8.readInt contents,
         Just payload <- Char8.stripPrefix (Char8.pack "->") leftovers,
