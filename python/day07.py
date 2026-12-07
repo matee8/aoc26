@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+import sympy
+
 @dataclass(frozen=True)
 class At:
     x: int
@@ -22,16 +24,31 @@ with open('data/07.txt') as file:
     inputs = file.read().splitlines()
 
 instructions: dict[str, Definition] = {}
+labels = {}
+x_equations = []
+y_equations = []
 
 for line in inputs:
     match line.split():
         case [label, 'is', 'at', coords]:
             x, y = coords.split(',')
+            labels[label] = sympy.Symbol(label)
+            x_equations.append(sympy.Eq(labels[label], int(x)))
+            y_equations.append(sympy.Eq(labels[label], int(y)))
             instructions[label] = At(int(x), int(y))
         case [label, 'is', 'between', first, 'and', second]:
+            labels[label] = sympy.Symbol(label)
+            labels[first] = sympy.Symbol(first)
+            labels[second] = sympy.Symbol(second)
+            x_equations.append(sympy.Eq(labels[label], (labels[first] + labels[second]) / 2))
+            y_equations.append(sympy.Eq(labels[label], (labels[first] + labels[second]) / 2))
             instructions[label] = Between(first, second)
         case [label, 'is', offset, 'from', origin]:
             dx, dy = offset.split(',')
+            labels[label] = sympy.Symbol(label)
+            labels[origin] = sympy.Symbol(origin)
+            x_equations.append(sympy.Eq(labels[label], labels[origin] + int(dx)))
+            y_equations.append(sympy.Eq(labels[label], labels[origin] + int(dy)))
             instructions[label] = Offset(int(dx), int(dy), origin)
         case _: raise ValueError(f'cannot parse: {line}')
 
@@ -48,4 +65,12 @@ def locate(label: str) -> tuple[int, int]:
             return ((first_x + second_x) // 2, (first_y + second_y) // 2)
 
 print(locate('SHOVEL'))
-print(locate('X'))
+
+
+symbols = list(labels.values())
+
+x_values, = sympy.linsolve(x_equations, symbols)
+y_values, = sympy.linsolve(y_equations, symbols)
+
+index = symbols.index(labels['X'])
+print(x_values[index], y_values[index])
