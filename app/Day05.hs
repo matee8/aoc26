@@ -1,4 +1,4 @@
-module Day05 (part1) where
+module Day05 (part1, part2) where
 
 import Data.ByteString (ByteString)
 import qualified Data.ByteString.Char8 as Char8
@@ -14,6 +14,13 @@ part1 input =
   let tokens = Char8.words input
    in fmap
         ((toInteger . IntSet.foldl' (+) 0) . reachableDisplays)
+        (traverse parseButton tokens)
+
+part2 :: ByteString -> Maybe Integer
+part2 input =
+  let tokens = Char8.words input
+   in fmap
+        ((toInteger . IntSet.foldl' (+) 0) . reachableDisplaysCapped)
         (traverse parseButton tokens)
 
 applyButton :: Button -> Int -> Int
@@ -33,18 +40,34 @@ applyButton (Replace lhs rhs) display = read $ map replace $ show display
 applyButton Octal display = read $ showOct display ""
 applyButton Backspace display = div display 10
 
-pressOnce :: [Button] -> IntSet -> IntSet
-pressOnce buttons displays =
+maxDisplay :: Int
+maxDisplay = 9999
+
+applyButtonCapped :: Button -> Int -> Int
+applyButtonCapped button display
+  | newDisplay > maxDisplay = display
+  | otherwise = newDisplay
+  where
+    newDisplay = applyButton button display
+
+pressOnce :: (Button -> Int -> Int) -> [Button] -> IntSet -> IntSet
+pressOnce step buttons displays =
   IntSet.fromList
-    [ applyButton button display | display <- IntSet.toList displays, button <- buttons
+    [ step button display | display <- IntSet.toList displays, button <- buttons
     ]
 
 reachableDisplays :: [Button] -> IntSet
 reachableDisplays buttons =
-  let firstRound = pressOnce buttons (IntSet.singleton 0)
-      secondRound = pressOnce buttons firstRound
-      thirdRound = pressOnce buttons secondRound
-   in IntSet.unions [firstRound, secondRound, thirdRound]
+  IntSet.unions $ drop 1 $ take 4 $ iterate (pressOnce applyButton buttons) (IntSet.singleton 0)
+
+reachableDisplaysCapped :: [Button] -> IntSet
+reachableDisplaysCapped buttons =
+  fst $ until (IntSet.null . snd) step (IntSet.empty, IntSet.singleton 0)
+  where
+    step :: (IntSet, IntSet) -> (IntSet, IntSet)
+    step (seen, new) =
+      let produced = pressOnce applyButtonCapped buttons new
+       in (IntSet.union produced seen, IntSet.difference produced seen)
 
 parseButton :: ByteString -> Maybe Button
 parseButton token =
