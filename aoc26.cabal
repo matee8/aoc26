@@ -18,7 +18,8 @@ executable aoc26
     build-depends:
         base ^>=4.20.2.0,
         array,
-        bytestring
+        bytestring,
+        containers
     hs-source-dirs:   app
     default-language: Haskell2010
     other-modules:

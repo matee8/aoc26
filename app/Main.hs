@@ -16,7 +16,7 @@ main :: IO ()
 main = do
   args <- getArgs
   case args of
-    ["4", "1"] -> run "Day 5 Part 1" Data.ByteString.getContents Day05.part1
+    ["5", "1"] -> run "Day 5 Part 1" Data.ByteString.getContents Day05.part1
     ["4", "--benchmark"] -> benchmark Day04.part1 Day04.part2
     ["4", "2"] -> run "Day 4 Part 2" Data.ByteString.getContents Day04.part2
     ["4", "1"] -> run "Day 4 Part 1" Data.ByteString.getContents Day04.part1
