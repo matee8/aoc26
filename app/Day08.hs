@@ -1,4 +1,4 @@
-module Day08 (part1) where
+module Day08 (part1, part2) where
 
 import Data.ByteString (ByteString)
 import qualified Data.ByteString.Char8 as Char8
@@ -14,6 +14,9 @@ data Puzzle = Puzzle
 
 part1 :: ByteString -> Maybe String
 part1 input = solve <$> parsePuzzle input
+
+part2 :: ByteString -> Maybe String
+part2 input = solve2 <$> parsePuzzle input
 
 parsePuzzle :: ByteString -> Maybe Puzzle
 parsePuzzle input = case Char8.lines input of
@@ -46,3 +49,25 @@ extractPassword puzzle letters =
 
 solve :: Puzzle -> String
 solve puzzle = extractPassword puzzle $ growUntil (passwordStart puzzle + passwordLength puzzle - 1) 1 (seed puzzle)
+
+letterAt :: Seq Char -> Int -> Char
+letterAt letters position
+  | position <= Seq.length letters = Seq.index letters (position - 1)
+  | otherwise = letterAt letters source
+  where
+    m :: Int
+    m = fromIntegral $ position - Seq.length letters
+    k :: Int
+    k = ceiling ((-1 + sqrt (fromIntegral (1 + 8 * m) :: Double)) / 2)
+    i :: Int
+    i = position - (Seq.length letters + k * (k - 1) `div` 2)
+    source :: Int
+    source = 2 * k - i
+
+offset :: Int
+offset = 100000000000000
+
+solve2 :: Puzzle -> String
+solve2 puzzle = map (letterAt (seed puzzle)) [start .. start + passwordLength puzzle - 1]
+  where
+    start = passwordStart puzzle + offset

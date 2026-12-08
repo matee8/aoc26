@@ -17,6 +17,7 @@ main :: IO ()
 main = do
   args <- getArgs
   case args of
+    ["8", "2"] -> run "Day 8 Part 2" Data.ByteString.getContents Day08.part2 id
     ["8", "1"] -> run "Day 8 Part 1" Data.ByteString.getContents Day08.part1 id
     ["5", "2"] -> run "Day 5 Part 2" Data.ByteString.getContents Day05.part2 show
     ["5", "1"] -> run "Day 5 Part 1" Data.ByteString.getContents Day05.part1 show
