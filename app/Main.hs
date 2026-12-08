@@ -8,6 +8,7 @@ import qualified Day02
 import qualified Day03
 import qualified Day04
 import qualified Day05
+import qualified Day08
 import GHC.Clock (getMonotonicTimeNSec)
 import System.Environment (getArgs)
 import System.Exit (die)
@@ -16,6 +17,7 @@ main :: IO ()
 main = do
   args <- getArgs
   case args of
+    ["8", "1"] -> run "Day 8 Part 1" Data.ByteString.getContents Day08.part1
     ["5", "2"] -> run "Day 5 Part 2" Data.ByteString.getContents Day05.part2
     ["5", "1"] -> run "Day 5 Part 1" Data.ByteString.getContents Day05.part1
     ["4", "--benchmark"] -> benchmark Day04.part1 Day04.part2
