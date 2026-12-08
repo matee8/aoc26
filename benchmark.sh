@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ghc -O2 -XHaskell2010 -iapp -fllvm -optlc-mcpu=native app/Main.hs \
-    -rtsopts -outputdir build -o build/aoc26
+ghc -O2 -XHaskell2010 -iapp app/Main.hs -rtsopts -outputdir build -o build/aoc26
 binary="./build/aoc26"
 
 day=$1
