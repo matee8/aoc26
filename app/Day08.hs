@@ -32,21 +32,26 @@ parsePuzzle input = case Char8.lines input of
         _ -> Nothing
   _ -> Nothing
 
-letterAt :: ByteString -> Int -> Char
-letterAt letters position
-  | position <= Char8.length letters = Char8.index letters (position - 1)
-  | otherwise = letterAt letters source
+lettersIn :: ByteString -> Int -> Int -> ByteString
+lettersIn letters low high
+  | high <= size = Char8.take (high - low) $ Char8.drop low letters
+  | low < size = Char8.drop low letters <> lettersIn letters size high
+  | end < high = lettersIn letters low end <> lettersIn letters end high
+  | otherwise = Char8.reverse $ lettersIn letters (mirror - high) (mirror - low)
   where
+    size :: Int
+    size = Char8.length letters
     m :: Int
-    m = position - Char8.length letters
+    m = low + 1 - size
     k :: Int
     k = ceiling ((-1 + sqrt (fromIntegral (1 + 8 * m) :: Double)) / 2)
-    i :: Int
-    i = position - (Char8.length letters + k * (k - 1) `div` 2)
-    source :: Int
-    source = 2 * k - i
+    end :: Int
+    end = size + k * (k + 1) `div` 2
+    mirror :: Int
+    mirror = end + k - 1
 
 password :: Int -> Puzzle -> String
-password offset puzzle = map (letterAt (seed puzzle)) [start .. start + passwordLength puzzle - 1]
+password offset puzzle = Char8.unpack $ lettersIn (seed puzzle) low $ low + passwordLength puzzle
   where
-    start = passwordStart puzzle + offset
+    low :: Int
+    low = passwordStart puzzle + offset - 1
