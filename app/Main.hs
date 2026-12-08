@@ -17,26 +17,26 @@ main :: IO ()
 main = do
   args <- getArgs
   case args of
-    ["8", "1"] -> run "Day 8 Part 1" Data.ByteString.getContents Day08.part1
-    ["5", "2"] -> run "Day 5 Part 2" Data.ByteString.getContents Day05.part2
-    ["5", "1"] -> run "Day 5 Part 1" Data.ByteString.getContents Day05.part1
+    ["8", "1"] -> run "Day 8 Part 1" Data.ByteString.getContents Day08.part1 id
+    ["5", "2"] -> run "Day 5 Part 2" Data.ByteString.getContents Day05.part2 show
+    ["5", "1"] -> run "Day 5 Part 1" Data.ByteString.getContents Day05.part1 show
     ["4", "--benchmark"] -> benchmark Day04.part1 Day04.part2
-    ["4", "2"] -> run "Day 4 Part 2" Data.ByteString.getContents Day04.part2
-    ["4", "1"] -> run "Day 4 Part 1" Data.ByteString.getContents Day04.part1
+    ["4", "2"] -> run "Day 4 Part 2" Data.ByteString.getContents Day04.part2 show
+    ["4", "1"] -> run "Day 4 Part 1" Data.ByteString.getContents Day04.part1 show
     ["3", "--benchmark"] -> benchmark Day03.part1 Day03.part2
-    ["3", "2"] -> run "Day 3 Part 2" Data.ByteString.getContents Day03.part2
-    ["3", "1"] -> run "Day 3 Part 1" Data.ByteString.getContents Day03.part1
-    ["2", "2"] -> run "Day 2 Part 2" Data.ByteString.getContents Day02.part2
-    ["2", "1"] -> run "Day 2 Part 1" Data.ByteString.getContents Day02.part1
-    ["1", "2"] -> run "Day 1 Part 2" getContents Day01.part2
-    ["1", "1"] -> run "Day 1 Part 1" getContents Day01.part1
+    ["3", "2"] -> run "Day 3 Part 2" Data.ByteString.getContents Day03.part2 show
+    ["3", "1"] -> run "Day 3 Part 1" Data.ByteString.getContents Day03.part1 show
+    ["2", "2"] -> run "Day 2 Part 2" Data.ByteString.getContents Day02.part2 show
+    ["2", "1"] -> run "Day 2 Part 1" Data.ByteString.getContents Day02.part1 show
+    ["1", "2"] -> run "Day 1 Part 2" getContents Day01.part2 show
+    ["1", "1"] -> run "Day 1 Part 1" getContents Day01.part1 show
     _ -> die "Usage: aoc26 <day> <part>"
 
-run :: String -> IO a -> (a -> Maybe Integer) -> IO ()
-run label reader solver = do
+run :: String -> IO a -> (a -> Maybe b) -> (b -> String) -> IO ()
+run label reader solver formatter = do
   input <- reader
   case solver input of
-    Just number -> putStrLn $ label ++ " output: " ++ show number
+    Just answer -> putStrLn $ label ++ " output: " ++ formatter answer
     Nothing -> die "Invalid input."
 
 benchmark :: (ByteString -> Maybe Integer) -> (ByteString -> Maybe Integer) -> IO ()
