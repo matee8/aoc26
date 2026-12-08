@@ -16,21 +16,16 @@ part2 :: ByteString -> Maybe String
 part2 input = password 100000000000000 <$> parsePuzzle input
 
 parsePuzzle :: ByteString -> Maybe Puzzle
-parsePuzzle input = case Char8.lines input of
-  [seedLine, startLine, lengthLine] -> do
-    seedText <- Char8.stripPrefix (Char8.pack "Seed: ") seedLine
-    startText <- Char8.stripPrefix (Char8.pack "Password start: ") startLine
-    start <- parseNumber startText
-    lengthText <- Char8.stripPrefix (Char8.pack "Password length: ") lengthLine
-    lengthValue <- parseNumber lengthText
-    Just (Puzzle seedText start lengthValue)
-    where
-      parseNumber :: ByteString -> Maybe Int
-      parseNumber contents = case Char8.readInt contents of
-        Just (number, leftovers)
-          | Char8.null leftovers -> Just number
-        _ -> Nothing
-  _ -> Nothing
+parsePuzzle input = do
+  afterSeedLabel <- Char8.stripPrefix (Char8.pack "Seed: ") input
+  let (seedText, afterSeed) = Char8.break (== '\n') afterSeedLabel
+  afterStartLabel <- Char8.stripPrefix (Char8.pack "\nPassword start: ") afterSeed
+  (start, afterStart) <- Char8.readInt afterStartLabel
+  afterLengthLabel <- Char8.stripPrefix (Char8.pack "\nPassword length: ") afterStart
+  (lengthValue, rest) <- Char8.readInt afterLengthLabel
+  if Char8.null rest || rest == Char8.pack "\n"
+    then Just (Puzzle seedText start lengthValue)
+    else Nothing
 
 lettersIn :: ByteString -> Int -> Int -> ByteString
 lettersIn letters low high
