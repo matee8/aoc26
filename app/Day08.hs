@@ -2,11 +2,9 @@ module Day08 (part1, part2) where
 
 import Data.ByteString (ByteString)
 import qualified Data.ByteString.Char8 as Char8
-import Data.Sequence (Seq)
-import qualified Data.Sequence as Seq
 
 data Puzzle = Puzzle
-  { seed :: Seq Char,
+  { seed :: ByteString,
     passwordStart :: Int,
     passwordLength :: Int
   }
@@ -25,7 +23,7 @@ parsePuzzle input = case Char8.lines input of
     start <- parseNumber startText
     lengthText <- Char8.stripPrefix (Char8.pack "Password length: ") lengthLine
     lengthValue <- parseNumber lengthText
-    Just (Puzzle (Seq.fromList $ Char8.unpack seedText) start lengthValue)
+    Just (Puzzle seedText start lengthValue)
     where
       parseNumber :: ByteString -> Maybe Int
       parseNumber contents = case Char8.readInt contents of
@@ -34,17 +32,17 @@ parsePuzzle input = case Char8.lines input of
         _ -> Nothing
   _ -> Nothing
 
-letterAt :: Seq Char -> Int -> Char
+letterAt :: ByteString -> Int -> Char
 letterAt letters position
-  | position <= Seq.length letters = Seq.index letters (position - 1)
+  | position <= Char8.length letters = Char8.index letters (position - 1)
   | otherwise = letterAt letters source
   where
     m :: Int
-    m = position - Seq.length letters
+    m = position - Char8.length letters
     k :: Int
     k = ceiling ((-1 + sqrt (fromIntegral (1 + 8 * m) :: Double)) / 2)
     i :: Int
-    i = position - (Seq.length letters + k * (k - 1) `div` 2)
+    i = position - (Char8.length letters + k * (k - 1) `div` 2)
     source :: Int
     source = 2 * k - i
 
