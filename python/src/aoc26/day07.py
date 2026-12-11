@@ -2,10 +2,12 @@ from dataclasses import dataclass
 
 import sympy
 
+
 @dataclass(frozen=True)
 class At:
     x: int
     y: int
+
 
 @dataclass(frozen=True)
 class Offset:
@@ -13,10 +15,12 @@ class Offset:
     dy: int
     origin: str
 
+
 @dataclass(frozen=True)
 class Between:
     first: str
     second: str
+
 
 type Definition = At | Offset | Between
 
@@ -40,17 +44,39 @@ for line in inputs:
             labels[label] = sympy.Symbol(label)
             labels[first] = sympy.Symbol(first)
             labels[second] = sympy.Symbol(second)
-            x_equations.append(sympy.Eq(labels[label], (labels[first] + labels[second]) / 2, evaluate=False))
-            y_equations.append(sympy.Eq(labels[label], (labels[first] + labels[second]) / 2, evaluate=False))
+            x_equations.append(
+                sympy.Eq(
+                    labels[label],
+                    (labels[first] + labels[second]) / 2,
+                    evaluate=False,
+                )
+            )
+            y_equations.append(
+                sympy.Eq(
+                    labels[label],
+                    (labels[first] + labels[second]) / 2,
+                    evaluate=False,
+                )
+            )
             instructions[label] = Between(first, second)
         case [label, 'is', offset, 'from', origin]:
             dx, dy = offset.split(',')
             labels[label] = sympy.Symbol(label)
             labels[origin] = sympy.Symbol(origin)
-            x_equations.append(sympy.Eq(labels[label], labels[origin] + int(dx), evaluate=False))
-            y_equations.append(sympy.Eq(labels[label], labels[origin] + int(dy), evaluate=False))
+            x_equations.append(
+                sympy.Eq(
+                    labels[label], labels[origin] + int(dx), evaluate=False
+                )
+            )
+            y_equations.append(
+                sympy.Eq(
+                    labels[label], labels[origin] + int(dy), evaluate=False
+                )
+            )
             instructions[label] = Offset(int(dx), int(dy), origin)
-        case _: raise ValueError(f'cannot parse: {line}')
+        case _:
+            raise ValueError(f'cannot parse: {line}')
+
 
 def locate(label: str) -> tuple[int, int]:
     match instructions[label]:
@@ -64,13 +90,14 @@ def locate(label: str) -> tuple[int, int]:
             second_x, second_y = locate(second)
             return ((first_x + second_x) // 2, (first_y + second_y) // 2)
 
+
 print(locate('SHOVEL'))
 
 
 symbols = list(labels.values())
 
-x_values, = sympy.linsolve(x_equations, symbols)
-y_values, = sympy.linsolve(y_equations, symbols)
+(x_values,) = sympy.linsolve(x_equations, symbols)
+(y_values,) = sympy.linsolve(y_equations, symbols)
 
 index = symbols.index(labels['X'])
 print((x_values[index], y_values[index]))
