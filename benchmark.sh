@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ghc -O2 -XHaskell2010 -iapp app/Main.hs -rtsopts -outputdir build -o build/aoc26
-binary="./build/aoc26"
+mkdir -p haskell/build
+ghc -O2 -XHaskell2010 -ihaskell/app haskell/app/Main.hs -rtsopts -outputdir haskell/build -o haskell/build/aoc26
+binary="./haskell/build/aoc26"
 
 day=$1
 printf -v input 'data/%02d.txt' "$day"
